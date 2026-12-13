@@ -1,6 +1,6 @@
 /* ScannerForge service worker — offline app shell, network-first for code */
-const SHELL = "sf-shell-v1";
-const LANG = "sf-lang-v1";
+const SHELL = "sf-shell-v2";
+const LANG = "sf-lang-v2";
 const SHELL_FILES = [
   "./",
   "index.html",
