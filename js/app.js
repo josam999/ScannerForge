@@ -37,6 +37,8 @@
       const el = $("view-" + v);
       if (el) el.classList.toggle("hidden", v !== name);
     });
+    // the camera bar and the editing bar sit at the bottom; keep the toast clear of them
+    document.body.classList.toggle("bar-at-bottom", name === "camera" || name === "edit");
     if (name !== "camera") stopCamera();
   }
 

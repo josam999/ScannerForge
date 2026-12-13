@@ -18,9 +18,8 @@ await page.evaluate(async () => { window.__sf.state.settings.fast = false; windo
 const devAr = await page.evaluate(() => { const p = window.__sf.state.pages[0]; return { engine: p.ocr.engine, words: p.ocr.words.length, ms: p.ocr.ms, text: (p.ocr.text || "").slice(0, 300) }; });
 console.log("ARABIC on device:", JSON.stringify(devAr, null, 1));
 // screenshots
-await page.evaluate(() => { window.__sf.state.settings.fast = true; window.__sf.state.settings.server = "https://scannerforge-ocr.josami0001.workers.dev"; });
+await page.evaluate(async () => { window.__sf.state.settings.fast = true; window.__sf.state.settings.server = "https://scannerforge-ocr.josami0001.workers.dev"; window.__sf.state.pages.forEach(p => p.ocr = null); await window.__sf.runOcr(); });
 await page.evaluate(() => { document.getElementById("view-text").classList.add("hidden"); document.getElementById("view-home").classList.remove("hidden"); });
-await page.evaluate(() => window.__sf.state.settings.lang === "ar" && document.getElementById("btnLang").click());
 await new Promise((r) => setTimeout(r, 800));
 await page.screenshot({ path: "/downloads/sf-1-pages.png" });
 await page.evaluate(() => window.__sf.openEdit(window.__sf.state.pages[0].id));
