@@ -16,14 +16,13 @@ const SHELL_FILES = [
   "js/zip.js",
   "js/pdfexport.js",
   "js/app.js",
-  "vendor/pdf-lib.min.js",
-  "vendor/fontkit.umd.min.js",
-  "vendor/tesseract.min.js",
-  "vendor/worker.min.js",
-  "assets/Amiri-Regular.ttf",
+  "js/loader.js",
   "assets/icon-192.png",
   "assets/icon-512.png",
 ];
+// vendor/pdf-lib.min.js, vendor/fontkit.umd.min.js, vendor/tesseract.min.js,
+// vendor/worker.min.js and assets/Amiri-Regular.ttf are cached the first time
+// something actually needs them, not on install.
 const OCR_FILES = [
   "vendor/tesseract-core-simd-lstm.wasm.js",
   "lang/ara.traineddata.gz",

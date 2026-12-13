@@ -15,7 +15,9 @@
 
 <header class="topbar">
   <a class="brand" href="#" id="brandHome">
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M20 8V5a1 1 0 0 0-1-1h-3M4 16v3a1 1 0 0 0 1 1h3M20 16v3a1 1 0 0 1-1 1h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 12h18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".45"/></svg>
+    <span class="brand-mark">
+      <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M20 8V5a1 1 0 0 0-1-1h-3M4 16v3a1 1 0 0 0 1 1h3M20 16v3a1 1 0 0 1-1 1h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </span>
     <span>ScannerForge</span>
   </a>
   <div class="top-actions">
@@ -28,28 +30,43 @@
 
   <!-- ============ HOME ============ -->
   <section id="view-home" class="view">
-    <div class="hero">
-      <h1 data-i18n="heroTitle">امسح أي ورقة بكاميرا تليفونك</h1>
-      <p class="sub" data-i18n="heroSub">الكاميرا تلقط الورقة لوحدها، تعدّل الصفحة، وتطلع PDF فيه نص قابل للتحديد — عربي وإنجليزي. يشتغل من غير نت بعد أول زيارة.</p>
-      <div class="hero-actions">
-        <button id="btnCamera" class="btn primary big">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 8h2l1.5-2h9L18 8h2a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
-          <span data-i18n="scanWithCamera">امسح بالكاميرا</span>
-        </button>
-        <button id="btnImport" class="btn ghost big">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="M4 17l5-5 4 4 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
-          <span data-i18n="importImages">اختار صور</span>
-        </button>
-      </div>
-      <input type="file" id="fileInput" accept="image/*" multiple hidden>
-      <div id="engineNote" class="engine-note"></div>
+    <h1 class="page-title" data-i18n="heroTitle">امسح أي ورقة بكاميرا تليفونك</h1>
+    <p class="page-sub" data-i18n="heroSub">الكاميرا تلقط الورقة لوحدها، تعدّل الصفحة، وتطلع PDF فيه نص قابل للتحديد — عربي وإنجليزي. يشتغل من غير نت بعد أول زيارة.</p>
+
+    <button id="btnCamera" class="scan-card">
+      <span class="scan-ic">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 8h2l1.5-2h9L18 8h2a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+      </span>
+      <span class="scan-txt">
+        <strong data-i18n="scanWithCamera">امسح بالكاميرا</strong>
+        <span data-i18n="scanCardHint">الكاميرا تلقط حدود الورقة لوحدها</span>
+      </span>
+      <svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <button id="btnImport" class="import-card">
+      <span class="ic">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="M4 17l5-5 4 4 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+      </span>
+      <span style="flex:1;min-width:0">
+        <strong data-i18n="importImages">اختار صور</strong>
+        <span data-i18n="importHint">من معرض التليفون، بدون كاميرا</span>
+      </span>
+    </button>
+    <input type="file" id="fileInput" accept="image/*" multiple hidden>
+
+    <div id="camStateHome" class="cam-state-home hidden">
+      <span id="camStateHomeText"></span>
+      <button id="camStateHomeBtn" class="btn small soft" data-i18n="camHowToAllow">إزاي أسمح بالكاميرا؟</button>
     </div>
+
+    <div id="engineNote" class="engine-note"></div>
 
     <div id="pagesWrap" class="pages-wrap hidden">
       <div class="pages-head">
         <strong id="pagesCount">0</strong>
         <div class="pages-head-actions">
-          <button id="btnOcr" class="btn small accent" data-i18n="ocrBtn">استخراج النص</button>
+          <button id="btnOcr" class="btn small primary" data-i18n="ocrBtn">استخراج النص</button>
           <button id="btnExport" class="btn small" data-i18n="exportBtn">تصدير</button>
         </div>
       </div>
@@ -59,6 +76,23 @@
         <button id="btnClear" class="btn ghost small danger" data-i18n="clearAll">حذف الكل</button>
       </div>
     </div>
+
+    <div id="homeEmpty">
+      <div class="section-head"><h2 data-i18n="howItWorks">إزاي بيشتغل</h2></div>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><span><strong data-i18n="step1Title">صوّر الورقة</strong><span data-i18n="step1Text">قرّب الكاميرا، والتطبيق يحدد أركان الورقة لوحده.</span></span></div>
+        <div class="step"><span class="n">2</span><span><strong data-i18n="step2Title">ظبّط الصفحة</strong><span data-i18n="step2Text">قصّ، لفّ، عدّل الميل، وخلّيها أبيض وأسود نضيف.</span></span></div>
+        <div class="step"><span class="n">3</span><span><strong data-i18n="step3Title">طلّع PDF فيه نص</strong><span data-i18n="step3Text">النص يتقرأ عربي وإنجليزي، وتقدر تحدده وتدوّر عليه جوّه الملف.</span></span></div>
+      </div>
+    </div>
+
+    <div id="recentWrap" class="hidden">
+      <div class="section-head">
+        <h2 data-i18n="recentScans">آخر المسحات</h2>
+        <button id="btnNewScan" class="link" data-i18n="newScan">مسحة جديدة</button>
+      </div>
+      <div id="recentList" class="recent"></div>
+    </div>
   </section>
 
   <!-- ============ CAMERA ============ -->
@@ -66,6 +100,19 @@
     <video id="video" playsinline muted autoplay></video>
     <canvas id="overlay"></canvas>
     <div id="camHint" class="cam-hint" data-i18n="camHint">وجّه الكاميرا ناحية الورقة</div>
+    <div id="camStatus" class="cam-status">
+      <div class="cam-status-card">
+        <div class="cam-status-icon" id="camStatusIcon">📷</div>
+        <h2 id="camStatusTitle">بنطلب إذن الكاميرا…</h2>
+        <p id="camStatusMsg"></p>
+        <div class="cam-status-actions">
+          <button id="camRetry" class="btn primary small" data-i18n="camRetry">جرّب تاني</button>
+          <button id="camPickImages" class="btn ghost small" data-i18n="importImages">اختار صور</button>
+        </div>
+        <p class="cam-status-help" id="camStatusHelp"></p>
+        <p class="cam-status-gallery hidden" id="camStatusGallery"></p>
+      </div>
+    </div>
     <div class="cam-bar">
       <button id="camClose" class="cam-side" aria-label="close">✕</button>
       <button id="camShutter" class="shutter" aria-label="capture"></button>
@@ -183,9 +230,7 @@
 
 <div id="toast" class="toast hidden"></div>
 
-<script src="vendor/pdf-lib.min.js"></script>
-<script src="vendor/fontkit.umd.min.js"></script>
-<script src="vendor/tesseract.min.js"></script>
+<script src="js/loader.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/store.js"></script>
 <script src="js/geometry.js"></script>

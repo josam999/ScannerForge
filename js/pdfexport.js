@@ -27,6 +27,8 @@
     opts = opts || {};
     const textLayer = !!opts.textLayer;
     const onProgress = opts.onProgress || (() => {});
+    if (opts.onStage) opts.onStage("engine");
+    await Loader.pdf();
     const { PDFDocument, rgb } = window.PDFLib;
     const doc = await PDFDocument.create();
     doc.setTitle(opts.title || "ScannerForge scan");
