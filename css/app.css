@@ -174,13 +174,16 @@ html[dir="rtl"] .scan-card .chev{transform:scaleX(-1)}
 .handle{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(47,129,247,.22);
   border:2px solid var(--blue-600);pointer-events:auto;touch-action:none;box-shadow:0 0 0 6px rgba(47,129,247,.12)}
 .handle:active{background:rgba(47,129,247,.5)}
-.side-tools{position:absolute;inset-inline-start:var(--s3);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:var(--s2);z-index:36}
-.side-tools .circ{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.94);border:1px solid var(--line);
-  color:var(--slate-700);font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-2)}
+.side-tools{display:flex;align-items:center;justify-content:space-around;gap:var(--s1);padding:var(--s2) var(--s3);
+  background:var(--surface);border-top:1px solid var(--line)}
+.side-tools .circ{width:46px;height:46px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);
+  color:var(--slate-700);font-size:15px;display:flex;align-items:center;justify-content:center}
 .side-tools .circ[aria-pressed="true"]{background:var(--blue-600);border-color:var(--blue-600);color:#fff}
-.side-panel{position:absolute;inset-inline-start:64px;top:50%;transform:translateY(-50%);width:min(58vw,240px);
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s3);box-shadow:var(--shadow-3);z-index:37}
-.side-panel label{display:block;font-size:.78rem;color:var(--ink-dim);margin:var(--s2) 0 var(--s1)}
+/* the adjust sheet sits under the page and pushes nothing over it: the page keeps its full height above */
+.side-panel{width:100%;background:var(--surface);border-top:1px solid var(--line);padding:var(--s4);
+  border-radius:var(--r-lg) var(--r-lg) 0 0;box-shadow:0 -8px 24px rgba(15,30,51,.08)}
+.side-panel label{display:flex;justify-content:space-between;gap:var(--s2);font-size:.8rem;color:var(--ink-dim);margin:var(--s2) 0 var(--s1);font-weight:600}
+.side-panel label b{color:var(--blue-700);font-weight:700}
 .side-panel input[type=range]{width:100%;accent-color:var(--blue-600)}
 .edit-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);
   padding:var(--s3) var(--s4) calc(var(--s4) + var(--safe-b));background:var(--surface);border-top:1px solid var(--line)}

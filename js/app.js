@@ -742,29 +742,41 @@
     });
   }
 
+  function formatLevel(v) {
+    if (!v) return t("neutralLevel");
+    return (v > 0 ? "+" : "−") + Math.abs(v) + "%";
+  }
+
   function toggleSliders() {
-    const stage = $("editCanvas").parentElement;
+    const view = $("view-edit");
     let panel = document.getElementById("sliderPanel");
-    if (panel) { panel.remove(); return; }
+    if (panel) { panel.remove(); drawEnhancePreview(); return; }
     panel = document.createElement("div");
     panel.id = "sliderPanel";
     panel.className = "side-panel";
     const p = edit.page.params;
     const mk = (key, labelKey, min, max) => {
       const l = document.createElement("label");
-      l.textContent = t(labelKey) + " (" + p[key] + ")";
+      const name = document.createElement("span");
+      name.textContent = t(labelKey);
+      const val = document.createElement("b");
+      val.textContent = formatLevel(p[key]);
+      l.appendChild(name); l.appendChild(val);
       const r = document.createElement("input");
       r.type = "range"; r.min = min; r.max = max; r.value = p[key];
+      r.setAttribute("aria-label", t(labelKey));
       r.oninput = () => {
         p[key] = parseInt(r.value, 10);
-        l.textContent = t(labelKey) + " (" + p[key] + ")";
+        val.textContent = formatLevel(p[key]);
         drawEnhancePreview();
       };
       panel.appendChild(l); panel.appendChild(r);
     };
     mk("brightness", "brightness", -100, 100);
     mk("contrast", "contrast", -100, 100);
-    stage.appendChild(panel);
+    // under the page, above the toolbar: the document is never covered
+    view.insertBefore(panel, $("sideTools"));
+    drawEnhancePreview();
   }
 
   async function saveEnhance() {
