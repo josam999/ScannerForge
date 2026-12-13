@@ -78,6 +78,22 @@ button{cursor:pointer;border:0;background:none}
 .shutter:active{transform:scale(.94)}
 .cam-count{position:absolute;top:calc(64px + var(--safe-t));inset-inline-end:16px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:3px 11px;font-size:.8rem}
 
+
+/* ---------- camera states ---------- */
+.cam-status{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:22px;
+  background:radial-gradient(600px 400px at 50% 30%,#111a26 0%,#05080c 70%)}
+.cam-status-card{max-width:430px;width:100%;text-align:center;background:rgba(14,20,29,.94);border:1px solid var(--line);
+  border-radius:18px;padding:24px 18px;box-shadow:var(--shadow)}
+.cam-status-icon{font-size:34px;line-height:1}
+.cam-status-card h2{font-size:1.08rem;margin:10px 0 8px}
+.cam-status-card p{color:var(--ink-dim);font-size:.92rem;margin:0 0 6px;line-height:1.75}
+.cam-status-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.cam-status-help{font-size:.82rem;color:var(--ink-faint);text-align:start;border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.cam-status-code{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.72rem;color:var(--ink-faint);
+  margin-top:8px;direction:ltr}
+.cam-state-home{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 12px;
+  border:1px solid rgba(229,83,75,.35);border-radius:12px;background:rgba(229,83,75,.08);font-size:.85rem;color:#ffb4ae}
+
 /* ---------- edit ---------- */
 .view.edit{position:fixed;inset:0;max-width:none;margin:0;padding:0;background:#05080c;z-index:35;display:flex;flex-direction:column}
 .edit-stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px}

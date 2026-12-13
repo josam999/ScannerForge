@@ -231,26 +231,142 @@
   let stream = null, camRaf = null, workCanvas = null, workCtx = null, tracker = new Capture.Tracker();
   let lastLockedAt = 0, camShots = 0;
 
-  async function startCamera() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      toast(t("cameraNone"), true); return;
+  /* ---------------- camera: explicit states, no silent failures ---------------- */
+  const cam = { state: "idle", errorName: null, asking: false, watchdog: null };
+
+  const CAM_VIEW = {
+    asking:     { icon: "📷", title: "camAskingTitle", msg: "camAskingMsg", help: null, retry: false, bar: false },
+    granted:    { icon: "📷", title: "camGrantedTitle", msg: null, help: null, retry: false, bar: true },
+    denied:     { icon: "🚫", title: "camDeniedTitle", msg: "camDeniedMsg", help: "camDeniedHelp", retry: true, bar: false },
+    insecure:   { icon: "🔒", title: "camInsecureTitle", msg: "camInsecureMsg", help: "camInsecureHelp", retry: true, bar: false },
+    unsupported:{ icon: "🧭", title: "camUnsupportedTitle", msg: "camUnsupportedMsg", help: "camUnsupportedHelp", retry: false, bar: false },
+    nocamera:   { icon: "🔍", title: "camNoCamTitle", msg: "camNoCamMsg", help: null, retry: true, bar: false },
+    busy:       { icon: "⏳", title: "camBusyTitle", msg: "camBusyMsg", help: null, retry: true, bar: false },
+    stalled:    { icon: "🖤", title: "camStalledTitle", msg: "camStalledMsg", help: null, retry: true, bar: false },
+    error:      { icon: "⚠️", title: "camErrorTitle", msg: "camErrorMsg", help: null, retry: true, bar: false },
+  };
+
+  function setCamState(state, errorName) {
+    cam.state = state;
+    cam.errorName = errorName || null;
+    renderCamState();
+  }
+
+  function renderCamState() {
+    const view = $("view-camera");
+    const spec = CAM_VIEW[cam.state] || CAM_VIEW.error;
+    view.setAttribute("data-cam-state", cam.state);
+    $("camStatusIcon").textContent = spec.icon;
+    $("camStatusTitle").textContent = t(spec.title);
+    $("camStatusMsg").textContent = spec.msg ? t(spec.msg) : "";
+    $("camStatusHelp").textContent = spec.help ? t(spec.help) : "";
+    $("camRetry").classList.toggle("hidden", !spec.retry);
+    $("camStatus").classList.toggle("hidden", cam.state === "granted");
+    $("camHint").classList.toggle("hidden", cam.state !== "granted");
+    document.querySelector(".cam-bar").classList.toggle("hidden", !spec.bar);
+    if (cam.errorName) {
+      const line = document.createElement("div");
+      line.className = "cam-status-code";
+      line.textContent = cam.errorName;
+      $("camStatusMsg").appendChild(line);
     }
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-        audio: false,
-      });
-    } catch (e) {
-      toast(t("cameraDenied"), true);
-      return;
+    renderCamHomeLine();
+  }
+
+  function renderCamHomeLine() {
+    const box = $("camStateHome");
+    const bad = ["denied", "insecure", "unsupported", "nocamera"].includes(cam.state);
+    box.classList.toggle("hidden", !bad);
+    if (!bad) return;
+    const key = cam.state === "denied" ? "camStateDenied" : "camStateBlocked";
+    $("camStateHomeText").textContent = t(key);
+  }
+
+  function cameraSupportProblem() {
+    if (!window.isSecureContext) return "insecure";
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") return "unsupported";
+    return null;
+  }
+
+  function cameraErrorState(err) {
+    const name = (err && err.name) || "Error";
+    switch (name) {
+      case "NotAllowedError":
+      case "PermissionDeniedError":
+      case "SecurityError": return "denied";
+      case "NotFoundError":
+      case "DevicesNotFoundError":
+      case "OverconstrainedError":
+      case "ConstraintNotSatisfiedError": return "nocamera";
+      case "NotReadableError":
+      case "TrackStartError": return "busy";
+      case "AbortError": return "error";
+      default: return "error";
     }
-    const video = $("video");
-    video.srcObject = stream;
-    await video.play().catch(() => {});
+  }
+
+  /* A constraint problem is worth a second, plainer ask; a refusal is not. */
+  function worthRetrying(err) {
+    const name = (err && err.name) || "";
+    return ["OverconstrainedError", "ConstraintNotSatisfiedError", "TypeError", "NotFoundError",
+      "DevicesNotFoundError", "NotReadableError", "TrackStartError", "AbortError"].includes(name);
+  }
+
+  const CAMERA_ATTEMPTS = [
+    { video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
+    { video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+    { video: true, audio: false },
+  ];
+
+  async function requestCamera() {
+    if (cam.asking) return;
+    cam.asking = true;
+    stopCamera();
     showView("camera");
-    $("camCount").textContent = camShots ? camShots + "" : "";
-    tracker.reset(); lastLockedAt = 0;
-    loopCamera();
+    setCamState("asking");
+    try {
+      const problem = cameraSupportProblem();
+      if (problem) { setCamState(problem); return; }
+
+      let lastErr = null;
+      for (const constraints of CAMERA_ATTEMPTS) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia(constraints);
+          break;
+        } catch (e) {
+          lastErr = e;
+          if (!worthRetrying(e)) break;
+        }
+      }
+      if (!stream) { setCamState(cameraErrorState(lastErr), lastErr && lastErr.name); return; }
+
+      const video = $("video");
+      video.srcObject = stream;
+      await video.play().catch(() => {});
+      setCamState("granted");
+      $("camCount").textContent = camShots ? camShots + "" : "";
+      tracker.reset(); lastLockedAt = 0;
+      loopCamera();
+
+      // an accepted permission with no frames is its own failure, and it must not stay black
+      clearTimeout(cam.watchdog);
+      cam.watchdog = setTimeout(() => {
+        const v = $("video");
+        if (!v.videoWidth) setCamState("stalled");
+      }, 3000);
+    } finally {
+      cam.asking = false;
+    }
+  }
+
+  async function refreshCameraPermission() {
+    if (cameraSupportProblem()) return;
+    if (!navigator.permissions || !navigator.permissions.query) return;
+    try {
+      const status = await navigator.permissions.query({ name: "camera" });
+      if (status.state === "denied") setCamState("denied");
+      else if (status.state === "granted" && cam.state === "idle") cam.state = "idle";
+    } catch (e) { /* Brave and some builds do not answer this */ }
   }
 
   function stopCamera() {
@@ -760,7 +876,7 @@
       if (edit.page) { $("editStepLabel").textContent = edit.step === 1 ? t("editCrop") : t("editEnhance"); renderSideTools(); }
     };
     $("btnSettings").onclick = () => { openSheet("sheetSettings"); refreshLangStatus(); };
-    $("btnCamera").onclick = startCamera;
+    $("btnCamera").onclick = requestCamera;
     $("btnImport").onclick = () => $("fileInput").click();
     $("fileInput").onchange = async (ev) => {
       const files = Array.from(ev.target.files || []);
@@ -773,7 +889,7 @@
       toast(t("saved"));
     };
     $("btnAddMore").onclick = () => openSheet("sheetExport") && false;
-    $("btnAddMore").onclick = startCamera;
+    $("btnAddMore").onclick = requestCamera;
     $("btnClear").onclick = async () => {
       if (!confirm(t("confirmClear"))) return;
       for (const p of state.pages) if (p._url) URL.revokeObjectURL(p._url);
@@ -803,6 +919,9 @@
     });
 
     $("camClose").onclick = () => { stopCamera(); showView("home"); };
+    $("camRetry").onclick = requestCamera;
+    $("camPickImages").onclick = () => { stopCamera(); showView("home"); $("fileInput").click(); };
+    $("camStateHomeBtn").onclick = requestCamera;
     $("camShutter").onclick = () => captureFrame(false);
     $("camAuto").onclick = () => {
       state.settings.autoCapture = !state.settings.autoCapture;
@@ -886,8 +1005,10 @@
     p2.innerHTML = 'v1.0 · <a href="help.html">' + (I18N.lang === "ar" ? "المساعدة والحدود" : "Help and limits") + "</a>";
     about.appendChild(p1); about.appendChild(p2);
     registerSw();
+    refreshCameraPermission();
     // expose a small handle for the automated checks
-    window.__sf = { state, openEdit, runOcr, exportPdf, addPageFromSource, goEnhance, saveEnhance, renderPage };
+    window.__sf = { state, openEdit, runOcr, exportPdf, addPageFromSource, goEnhance, saveEnhance, renderPage,
+      requestCamera, camState: () => cam.state };
   }
 
   document.addEventListener("DOMContentLoaded", init);

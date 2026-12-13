@@ -42,6 +42,10 @@
         </button>
       </div>
       <input type="file" id="fileInput" accept="image/*" multiple hidden>
+      <div id="camStateHome" class="cam-state-home hidden">
+        <span id="camStateHomeText"></span>
+        <button id="camStateHomeBtn" class="btn small" data-i18n="camHowToAllow">إزاي أسمح بالكاميرا؟</button>
+      </div>
       <div id="engineNote" class="engine-note"></div>
     </div>
 
@@ -66,6 +70,18 @@
     <video id="video" playsinline muted autoplay></video>
     <canvas id="overlay"></canvas>
     <div id="camHint" class="cam-hint" data-i18n="camHint">وجّه الكاميرا ناحية الورقة</div>
+    <div id="camStatus" class="cam-status">
+      <div class="cam-status-card">
+        <div class="cam-status-icon" id="camStatusIcon">📷</div>
+        <h2 id="camStatusTitle">بنطلب إذن الكاميرا…</h2>
+        <p id="camStatusMsg"></p>
+        <div class="cam-status-actions">
+          <button id="camRetry" class="btn primary small" data-i18n="camRetry">جرّب تاني</button>
+          <button id="camPickImages" class="btn ghost small" data-i18n="importImages">اختار صور</button>
+        </div>
+        <p class="cam-status-help" id="camStatusHelp"></p>
+      </div>
+    </div>
     <div class="cam-bar">
       <button id="camClose" class="cam-side" aria-label="close">✕</button>
       <button id="camShutter" class="shutter" aria-label="capture"></button>
