@@ -16,6 +16,7 @@
       key: "",
       autoCapture: true,
     },
+    docId: null,       // the scan currently open
     editing: null,     // {page, step, warped, previewBase, quad, params}
     busy: false,
     cancelFlag: false,
@@ -110,9 +111,122 @@
   }
 
   /* ---------------- pages ---------------- */
+  async function createDoc() {
+    const now = Date.now();
+    const doc = {
+      id: uid(),
+      title: t("untitledScan") + " " + new Date(now).toLocaleDateString(I18N.lang === "ar" ? "ar-EG" : "en-GB", { day: "2-digit", month: "short" }),
+      createdAt: now, updatedAt: now, pageCount: 0, thumb: null,
+    };
+    await Store.putDoc(doc);
+    return doc;
+  }
+
+  async function ensureDoc() {
+    if (state.docId) return state.docId;
+    const doc = await createDoc();
+    state.docId = doc.id;
+    await Store.setSetting("currentDocId", doc.id);
+    return doc.id;
+  }
+
+  async function updateDoc() {
+    if (!state.docId) return;
+    const docs = await Store.allDocs();
+    const doc = docs.find((d) => d.id === state.docId);
+    if (!doc) return;
+    if (!state.pages.length) { await Store.deleteDoc(doc.id); return; }
+    doc.pageCount = state.pages.length;
+    doc.updatedAt = Date.now();
+    doc.thumb = state.pages[0].imgBlob || null;
+    await Store.putDoc(doc);
+    renderRecent();
+  }
+
   async function loadPages() {
-    state.pages = await Store.allPages();
+    const all = await Store.allPages();
+    const currentId = await Store.getSetting("currentDocId", null);
+    // pages saved before scans had a name belong to a scan of their own
+    const orphans = all.filter((p) => !p.docId);
+    if (orphans.length) {
+      const doc = await createDoc();
+      for (const p of orphans) { p.docId = doc.id; await Store.putPage(stripRuntime(p)); }
+      state.docId = doc.id;
+      await Store.setSetting("currentDocId", doc.id);
+      state.pages = orphans.sort((a, b) => a.order - b.order);
+    } else if (currentId) {
+      state.docId = currentId;
+      state.pages = all.filter((p) => p.docId === currentId).sort((a, b) => a.order - b.order);
+    } else {
+      state.docId = null;
+      state.pages = [];
+    }
     renderPages();
+    renderRecent();
+  }
+
+  async function newDocument() {
+    for (const p of state.pages) if (p._url) URL.revokeObjectURL(p._url);
+    state.pages = [];
+    state.docId = null;
+    await Store.setSetting("currentDocId", null);
+    renderPages();
+    renderRecent();
+    showView("home");
+  }
+
+  async function openDocument(id) {
+    for (const p of state.pages) if (p._url) URL.revokeObjectURL(p._url);
+    state.docId = id;
+    await Store.setSetting("currentDocId", id);
+    state.pages = (await Store.allPages()).filter((p) => p.docId === id).sort((a, b) => a.order - b.order);
+    renderPages();
+    renderRecent();
+    showView("home");
+  }
+
+  async function deleteDocument(id) {
+    const pages = (await Store.allPages()).filter((p) => p.docId === id);
+    for (const p of pages) await Store.deletePage(p.id);
+    await Store.deleteDoc(id);
+    if (state.docId === id) { state.pages = []; state.docId = null; await Store.setSetting("currentDocId", null); }
+    renderPages();
+    renderRecent();
+  }
+
+  let recentUrls = [];
+  async function renderRecent() {
+    const list = $("recentList");
+    if (!list) return;
+    for (const u of recentUrls) URL.revokeObjectURL(u);
+    recentUrls = [];
+    const docs = (await Store.allDocs()).filter((d) => d.pageCount > 0);
+    const others = docs.filter((d) => d.id !== state.docId);
+    $("recentWrap").classList.toggle("hidden", others.length === 0);
+    $("homeEmpty").classList.toggle("hidden", state.pages.length > 0 || others.length > 0);
+    list.innerHTML = "";
+    for (const doc of others.slice(0, 6)) {
+      const item = document.createElement("button");
+      item.className = "recent-item";
+      item.title = t("openScan");
+      if (doc.thumb) {
+        const url = URL.createObjectURL(doc.thumb);
+        recentUrls.push(url);
+        const img = document.createElement("img");
+        img.src = url; img.alt = doc.title; img.loading = "lazy";
+        item.appendChild(img);
+      }
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const b = document.createElement("b");
+      b.textContent = doc.title;
+      const small = document.createElement("span");
+      small.textContent = t("docPages", doc.pageCount);
+      meta.appendChild(b); meta.appendChild(small);
+      item.appendChild(meta);
+      item.onclick = () => openDocument(doc.id);
+      list.appendChild(item);
+    }
   }
 
   function pageUrl(page) {
@@ -128,6 +242,8 @@
     $("pagesCount").textContent = t("pagesCount", n);
     $("btnOcr").disabled = n === 0;
     $("btnExport").disabled = n === 0;
+    const empty = $("homeEmpty");
+    if (empty) empty.classList.toggle("hidden", n > 0);
 
     state.pages.forEach((page, i) => {
       const card = document.createElement("div");
@@ -174,6 +290,7 @@
     const [p] = arr.splice(index, 1);
     arr.splice(j, 0, p);
     for (let i = 0; i < arr.length; i++) { arr[i].order = i; await Store.putPage(stripRuntime(arr[i])); }
+    await updateDoc();
     renderPages();
   }
 
@@ -183,7 +300,9 @@
     await Store.deletePage(id);
     state.pages = state.pages.filter((p) => p.id !== id);
     for (let i = 0; i < state.pages.length; i++) state.pages[i].order = i;
+    await updateDoc();
     renderPages();
+    renderRecent();
   }
 
   function stripRuntime(page) {
@@ -193,8 +312,10 @@
   }
 
   async function addPageFromSource(srcCanvas, quadNorm) {
+    const docId = await ensureDoc();
     const page = {
       id: uid(),
+      docId,
       order: state.pages.length,
       createdAt: Date.now(),
       srcBlob: await Geom.toJpegBlob(srcCanvas, PAGE_MAX, 0.9),
@@ -208,6 +329,7 @@
     page.w = rendered.w; page.h = rendered.h;
     state.pages.push(page);
     await Store.putPage(stripRuntime(page));
+    await updateDoc();
     renderPages();
     return page;
   }
@@ -260,6 +382,11 @@
     $("camStatusTitle").textContent = t(spec.title);
     $("camStatusMsg").textContent = spec.msg ? t(spec.msg) : "";
     $("camStatusHelp").textContent = spec.help ? t(spec.help) : "";
+    const galleryLine = $("camStatusGallery");
+    if (galleryLine) {
+      galleryLine.textContent = cam.state === "denied" ? t("camDeniedGallery") : "";
+      galleryLine.classList.toggle("hidden", cam.state !== "denied");
+    }
     $("camRetry").classList.toggle("hidden", !spec.retry);
     $("camStatus").classList.toggle("hidden", cam.state === "granted");
     $("camHint").classList.toggle("hidden", cam.state !== "granted");
@@ -404,14 +531,23 @@
           ctx.moveTo(pts[0][0], pts[0][1]);
           for (let i = 1; i < 4; i++) ctx.lineTo(pts[i][0], pts[i][1]);
           ctx.closePath();
-          ctx.fillStyle = "rgba(47,129,247,.16)";
+          ctx.fillStyle = res.locked ? "rgba(31,111,235,.20)" : "rgba(255,255,255,.12)";
           ctx.fill();
-          ctx.strokeStyle = res.locked ? "#3fb950" : "#5aa7ff";
-          ctx.lineWidth = 3;
+          // white under a blue line: readable on a bright page and on a dark desk
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = "rgba(255,255,255,.9)";
           ctx.stroke();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = res.locked ? "#1f6feb" : "#ffffff";
+          ctx.setLineDash(res.locked ? [] : [9, 7]);
+          ctx.stroke();
+          ctx.setLineDash([]);
           for (const [x, y] of pts) {
-            ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2);
-            ctx.fillStyle = res.locked ? "#3fb950" : "#5aa7ff"; ctx.fill();
+            ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff"; ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = res.locked ? "#1f6feb" : "#c6d4e6";
+            ctx.stroke();
           }
           $("camHint").textContent = res.locked ? t("camHintFound") : t("camHint");
         } else {
@@ -690,6 +826,11 @@
           serverUrl: state.settings.server,
           key: state.settings.key,
           onProgress,
+          onStage: (stage, frac) => {
+            if (state.cancelFlag) return;
+            if (stage === "download") progressSet((i + frac * 0.85) / targets.length, t("progressEngine", Math.round(frac * 100)));
+            else if (stage === "engine") progressSet(i / targets.length, t("progressEngineStart"));
+          },
           state: { get cancelled() { return state.cancelFlag; } },
         });
         page.ocr = {
@@ -837,11 +978,7 @@
     const status = $("langStatus");
     status.textContent = t("langsDownloading");
     try {
-      for (const lang of ["ara", "eng"]) {
-        const res = await fetch("lang/" + lang + ".traineddata.gz", { cache: "reload" });
-        if (!res.ok) throw new Error("lang " + lang);
-        await res.arrayBuffer();
-      }
+      await Loader.ensureOcrAssets((frac) => { status.textContent = t("langsDownloading") + " " + Math.round(frac * 100) + "%"; });
       status.textContent = t("langsDownloaded");
       status.className = "status ok";
     } catch (e) {
@@ -853,14 +990,9 @@
   async function refreshLangStatus() {
     const status = $("langStatus");
     try {
-      const keys = await caches.keys();
-      const langCache = keys.find((k) => k.indexOf("sf-lang") === 0);
-      if (!langCache) { status.textContent = t("langsMissing"); return; }
-      const cache = await caches.open(langCache);
-      const a = await cache.match("lang/ara.traineddata.gz");
-      const e = await cache.match("lang/eng.traineddata.gz");
-      status.textContent = a && e ? t("langsReady") : t("langsMissing");
-      status.className = "status " + (a && e ? "ok" : "");
+      const ready = await Loader.ocrAssetsReady();
+      status.textContent = ready ? t("langsReady") : t("langsMissing");
+      status.className = "status " + (ready ? "ok" : "");
     } catch (err) { status.textContent = t("langsMissing"); }
   }
 
@@ -892,11 +1024,15 @@
     $("btnAddMore").onclick = requestCamera;
     $("btnClear").onclick = async () => {
       if (!confirm(t("confirmClear"))) return;
+      const id = state.docId;
       for (const p of state.pages) if (p._url) URL.revokeObjectURL(p._url);
       state.pages = [];
-      await Store.clearPages();
+      if (id) await deleteDocument(id);
       renderPages();
+      renderRecent();
     };
+    const newScanBtn = $("btnNewScan");
+    if (newScanBtn) newScanBtn.onclick = newDocument;
     $("btnOcr").onclick = runOcr;
     $("btnExport").onclick = () => {
       const hasText = state.pages.some((p) => p.ocr && p.ocr.text);
@@ -981,15 +1117,23 @@
     });
   }
 
+  /* Warm the on-device engine once the screen is idle, on a connection that can take it,
+     so the first OCR is not the first download. Never on a slow or metered connection. */
+  function prewarmOcr() {
+    try {
+      const c = navigator.connection || {};
+      if (c.saveData) return;
+      if (c.effectiveType && !/4g|wifi|ethernet|unknown/.test(c.effectiveType)) return;
+      const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 4000));
+      setTimeout(() => idle(() => { Loader.ensureOcrAssets().catch(() => {}); }, { timeout: 10000 }), 8000);
+    } catch (e) { /* no connection info: leave it to the first use */ }
+  }
+
   function registerSw() {
     if (!("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.register("sw.js").then((reg) => {
-      // pull the OCR assets in the background so offline works later
-      setTimeout(() => {
-        if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: "prefetch-ocr" });
-        else if (reg.active) reg.active.postMessage({ type: "prefetch-ocr" });
-      }, 4000);
-    }).catch(() => {});
+    // nothing heavy is pulled here on purpose: the OCR engine downloads when OCR is used,
+    // or when he taps "download now" in Settings, so the first screen stays light.
+    navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
   async function init() {
@@ -1006,6 +1150,7 @@
     about.appendChild(p1); about.appendChild(p2);
     registerSw();
     refreshCameraPermission();
+    prewarmOcr();
     // expose a small handle for the automated checks
     window.__sf = { state, openEdit, runOcr, exportPdf, addPageFromSource, goEnhance, saveEnhance, renderPage,
       requestCamera, camState: () => cam.state };

@@ -181,17 +181,23 @@ async function main() {
     // 1. the app boots
     const boot = await cdp.evaluate(`
       for (let i = 0; i < 60 && !window.__sf; i++) await new Promise(r => setTimeout(r, 200));
+      const scripts = [...document.querySelectorAll("script[src]")].map(s => s.getAttribute("src"));
       return {
         title: document.title,
         hasApp: !!window.__sf,
-        hasTesseract: typeof window.Tesseract === "object",
-        hasPdfLib: typeof window.PDFLib === "object",
-        hasFontkit: typeof window.fontkit === "object",
+        hasLoader: typeof window.Loader === "object",
+        // the heavy engines must NOT be part of the first load
+        eagerTesseract: typeof window.Tesseract === "object",
+        eagerPdf: typeof window.PDFLib === "object",
+        eagerFontkit: typeof window.fontkit === "object",
+        heavyScripts: scripts.filter(s => /tesseract|pdf-lib|fontkit/.test(s)),
         lang: document.documentElement.lang,
         dir: document.documentElement.dir,
       };
     `);
-    record("the app boots with its libraries and an RTL Arabic default", boot.hasApp && boot.hasTesseract && boot.hasPdfLib && boot.hasFontkit && boot.dir === "rtl", boot.title);
+    record("the app boots with an RTL Arabic default and no heavy engine in the first load",
+      boot.hasApp && boot.hasLoader && !boot.eagerTesseract && !boot.eagerPdf && !boot.eagerFontkit && boot.heavyScripts.length === 0 && boot.dir === "rtl",
+      boot.title + " | heavy scripts: " + JSON.stringify(boot.heavyScripts));
 
     // 2. edge detection finds the sheet in a photographed page, and the page is added
     const detect = await cdp.evaluate(`

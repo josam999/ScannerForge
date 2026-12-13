@@ -1,7 +1,7 @@
 /* ScannerForge — local persistence (IndexedDB). Nothing leaves the device here. */
 (function (global) {
   const DB_NAME = "scannerforge";
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   let dbPromise = null;
 
   function open() {
@@ -12,6 +12,7 @@
         const db = req.result;
         if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
         if (!db.objectStoreNames.contains("pages")) db.createObjectStore("pages", { keyPath: "id" });
+        if (!db.objectStoreNames.contains("docs")) db.createObjectStore("docs", { keyPath: "id" });
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
@@ -26,7 +27,9 @@
       const store = t.objectStore(storeName);
       let out;
       try { out = fn(store); } catch (e) { reject(e); return; }
-      t.oncomplete = () => resolve(out && out.result !== undefined ? out.result : out);
+      // a request's result is read when the transaction completes; a missing key resolves to undefined,
+      // never to the request object itself
+      t.oncomplete = () => resolve(out && typeof out === "object" && "result" in out ? out.result : out);
       t.onerror = () => reject(t.error);
       t.onabort = () => reject(t.error);
     });
@@ -44,6 +47,20 @@
       const rows = await tx("pages", "readonly", (s) => s.getAll());
       return (rows || []).sort((a, b) => a.order - b.order);
     },
+    async pagesOf(docId) {
+      const rows = await this.allPages();
+      return rows.filter((p) => (p.docId || null) === (docId || null));
+    },
+    async allDocs() {
+      const rows = await tx("docs", "readonly", (s) => s.getAll());
+      return (rows || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    },
+    async putDoc(doc) {
+      return tx("docs", "readwrite", (s) => s.put(doc));
+    },
+    async deleteDoc(id) {
+      return tx("docs", "readwrite", (s) => s.delete(id));
+    },
     async putPage(page) {
       return tx("pages", "readwrite", (s) => s.put(page));
     },
@@ -55,6 +72,7 @@
     },
     async clearAll() {
       await tx("pages", "readwrite", (s) => s.clear());
+      await tx("docs", "readwrite", (s) => s.clear());
       await tx("kv", "readwrite", (s) => s.clear());
     },
   };

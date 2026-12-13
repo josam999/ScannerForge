@@ -94,6 +94,7 @@
 
   async function getWorker(onProgress) {
     if (workerPromise) return workerPromise;
+    await Loader.tesseract();
     const opts = {
       workerPath: "vendor/worker.min.js",
       corePath: "vendor/tesseract-core-simd-lstm.wasm.js",
@@ -108,6 +109,9 @@
   async function deviceOCR(blob, opts) {
     const onProgress = opts.onProgress || (() => {});
     const state = opts.state || {};
+    if (opts.onStage) opts.onStage("download", 0);
+    await Loader.ensureOcrAssets((frac) => { if (opts.onStage) opts.onStage("download", frac); });
+    if (opts.onStage) opts.onStage("engine", 1);
     const worker = await getWorker((m) => {
       if (state.cancelled) return;
       onProgress(m);
