@@ -255,3 +255,30 @@ body.bar-at-bottom .toast{bottom:calc(126px + var(--safe-b))}
 .toast.bad{background:var(--slate-700)}
 a.link{color:var(--blue-700);text-decoration:none}
 .danger{color:var(--slate-700)}
+
+/* ---------- desktop ----------
+   The phone layout above is untouched. On a wide screen the home view uses the
+   room that is already there: the scan actions on one side, the explanation and
+   recent scans on the other, and the page stops being one tall phone column. */
+@media (min-width: 900px){
+  .topbar{padding-inline:max(var(--s4), calc((100vw - 1080px) / 2))}
+  .view{max-width:1080px}
+  #view-home{max-width:1080px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    column-gap:var(--s6);align-items:start}
+  #view-home > .page-title,
+  #view-home > .page-sub,
+  #view-home > #pagesWrap{grid-column:1 / -1}
+  #view-home > #homeEmpty,
+  #view-home > #recentWrap{grid-column:2;margin-top:0}
+  #view-home > .scan-card,
+  #view-home > .import-card,
+  #view-home > #camStateHome,
+  #view-home > #engineNote{grid-column:1}
+  .page-title{font-size:2rem;line-height:1.25}
+  .page-sub{font-size:1.02rem;max-width:74ch}
+  .scan-card{padding:var(--s5)}
+  .scan-card .scan-txt strong{font-size:1.18rem}
+  .scan-card .scan-ic{width:60px;height:60px}
+  .steps{gap:var(--s3)}
+  .step{padding:var(--s4)}
+}
