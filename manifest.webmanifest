@@ -1,0 +1,19 @@
+{
+  "name": "ScannerForge — document scanner",
+  "short_name": "ScannerForge",
+  "description": "Scan paper with your phone camera: automatic edge detection, crop, deskew, clean black and white, Arabic and English OCR, PDF with a searchable text layer. Works offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0f14",
+  "theme_color": "#0d1117",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

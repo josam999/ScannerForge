@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScannerForge — المساعدة والحدود / Help and limits</title>
+<link rel="stylesheet" href="css/app.css">
+<style>
+  .doc{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+  .doc h1{font-size:1.4rem;margin:18px 0 6px}
+  .doc h2{font-size:1.08rem;margin:26px 0 8px;color:var(--ink)}
+  .doc p,.doc li{color:var(--ink-dim);font-size:.95rem;line-height:1.75}
+  .doc ul{padding-inline-start:20px}
+  .doc .lead{color:var(--ink)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin:14px 0}
+  .back{display:inline-block;margin:10px 0 0;color:var(--accent);text-decoration:none;font-weight:600}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.88rem}
+  th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);color:var(--ink-dim)}
+  th{color:var(--ink)}
+  hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<h1>سكانر فورج — المساعدة والحدود</h1>
+<p class="lead">التطبيق بياخد صورة ورقة بكاميرا تليفونك، يظبّطها، ويطلّع منها PDF فيه نص حقيقي تقدر تحدده وتدوّر عليه.</p>
+
+<h2>الخطوات</h2>
+<ul>
+  <li><b>امسح بالكاميرا:</b> قرّب الورقة، ولمّا الإطار يبقى أخضر اضغط التصوير (أو سيبه يصور لوحده والإطار ثابت).</li>
+  <li><b>قصّ:</b> اسحب الأركان الأربعة على حدود الورقة، وبعدين «التالي».</li>
+  <li><b>تحسين:</b> لفّ، عدّل الميل، واختار ملوّن أو رمادي أو أبيض وأسود، وظبّط الإضاءة والتباين من الدواير على الجنب.</li>
+  <li><b>النص:</b> اضغط «استخراج النص». كل صفحة بتتعالج لوحدها، وفيه شريط تقدّم وزرار إلغاء بيوقف الشغل فعلًا.</li>
+  <li><b>تصدير:</b> PDF صور، أو PDF بطبقة نص، أو PNG/JPG.</li>
+</ul>
+
+<h2>المسارين، والفرق بينهم بصراحة</h2>
+<table>
+  <tr><th></th><th>الوضع السريع (افتراضي)</th><th>على التليفون</th></tr>
+  <tr><td>الصفحة تطلع من التليفون؟</td><td><b>أيوه</b> — تروح لسيرفر بنشغّله إحنا، وهو بيستدعي OCR.space</td><td><b>لأ</b> — كل حاجة على جهازك</td></tr>
+  <tr><td>السرعة</td><td>ثواني للصفحة</td><td>أبطأ بكتير على تليفون ضعيف</td></tr>
+  <tr><td>العربي</td><td>أقوى، وبيتعرّف على اللغة لوحده</td><td>كويس في المطبوع النضيف، أضعف في الصور</td></tr>
+  <tr><td>أوفلاين</td><td>لأ</td><td>أيوه بعد تنزيل بيانات اللغة مرة واحدة</td></tr>
+</table>
+<p>التطبيق بيقولك دايمًا مين اللي عمل النص — شارة «سيرفر» أو «على التليفون» على الصفحة وفي شاشة النص.
+ولو السيرفر وقع أو بطّأ أو خلصت حصته، بيحوّل لوحده للمسار اللي على التليفون ويقولك إنه عمل كده.
+تقدر تقفل الوضع السريع من الإعدادات، وساعتها مفيش أي حاجة بتطلع من التليفون.</p>
+
+<h2>الحدود الحقيقية</h2>
+<ul>
+  <li>المطبوع بخط واضح هو اللي التطبيق شاطر فيه. الخط اليدوي ضعيف في المسارين.</li>
+  <li>المسار اللي على التليفون بيقرا العربي والإنجليزي مع بعض، وده أبطأ من لغة واحدة.</li>
+  <li>الخطة المجانية للسيرفر: حوالي <b>٥٠٠ صفحة في اليوم</b> و<b>٢٥ ألف في الشهر</b>. مفيش أي بطاقة دفع.</li>
+  <li>طبقة النص مخفية وجوّه الملف. لو نسخت العربي من قارئ PDF، الحروف بترجع بترتيب القراءة، بس التحديد جوه القارئ ممكن يبان بصري.</li>
+  <li>الصفحات بتتصدّر A4 والصورة بتتظبط جوّاها، مش بنحافظ على مقاس الورقة الأصلي.</li>
+  <li>ده مش ماسح معتمد ولا بديل عن سكانر مسطّح للأرشيف.</li>
+</ul>
+
+<h2>على تليفون ضعيف</h2>
+<ul>
+  <li>صوّر صفحة واحدة في المرة، والإضاءة على الورقة مش عليها من ورا.</li>
+  <li>استخدم الوضع السريع لو فيه نت؛ لو مفيش، سيبه على التليفون واصبر على الصفحة.</li>
+  <li>خلي الصفحات أبيض وأسود — الملف يبقى أصغر والنص بيطلع أنضف.</li>
+</ul>
+
+<a class="back" href="./">→ رجوع للتطبيق</a>
+
+<hr>
+
+<h1 id="en">ScannerForge — help and limits</h1>
+<p class="lead">The app photographs a page with your phone camera, cleans it up, and exports a PDF whose text you can select and search.</p>
+
+<h2>Steps</h2>
+<ul>
+  <li><b>Camera:</b> move closer; when the frame turns green, tap the shutter, or let it shoot by itself once the frame is steady.</li>
+  <li><b>Crop:</b> drag the four corners onto the paper's edges, then Next.</li>
+  <li><b>Enhance:</b> rotate, straighten, pick colour / grey / black and white, and adjust brightness and contrast from the circles on the side.</li>
+  <li><b>Text:</b> tap “Get the text”. Pages run one at a time with a progress bar, and Cancel really stops the work.</li>
+  <li><b>Export:</b> PDF images, PDF with a text layer, or PNG/JPG.</li>
+</ul>
+
+<h2>The two paths</h2>
+<p>Fast mode (default) sends the page to a small server we run, which calls OCR.space: quicker and
+stronger on Arabic, and the page leaves the phone. On-device mode runs entirely in the browser:
+slower, and nothing leaves the phone. The app labels which one produced each page's text, falls back
+by itself when the server is unreachable or out of quota, and can be switched off in Settings.</p>
+
+<h2>Real limits</h2>
+<ul>
+  <li>Printed text is what it is good at; handwriting is poor on both paths.</li>
+  <li>Free tier: about 500 pages a day and 25,000 a month on the fast path, no card needed.</li>
+  <li>The PDF text layer is invisible and placed per word; selection order in a viewer can look visual for Arabic.</li>
+  <li>Pages export as A4 with the image fitted; the original paper size is not preserved.</li>
+</ul>
+
+<a class="back" href="./">← Back to the app</a>
+</div>
+</body>
+</html>

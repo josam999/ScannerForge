@@ -1,0 +1,10 @@
+name = "scannerforge-ocr"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://josam999.github.io,http://localhost:8000,http://127.0.0.1:8000,http://localhost:8788,http://127.0.0.1:8788"
+
+# The OCR.space key is a secret, never a var and never in git:
+#   npx wrangler secret put OCR_SPACE_KEY
