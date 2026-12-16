@@ -3,6 +3,9 @@ name: Deploy ScannerForge
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.apk'
+      - 'android/**'
   workflow_dispatch:
 
 permissions:
