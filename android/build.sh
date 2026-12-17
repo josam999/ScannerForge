@@ -13,8 +13,21 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(dirname "$HERE")"
 WORK="$HERE/build"
-: "${ANDROID_JAR:?set ANDROID_JAR to the platform android.jar}"
-: "${BUILD_TOOLS:?set BUILD_TOOLS to the build-tools directory}"
+# The SDK is found the same way everywhere: CI exports it, F-Droid's build server
+# keeps it in ANDROID_HOME, and a person's own machine usually has it there too.
+# Nothing is downloaded, so this builds the same with or without a network.
+: "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-/opt/android-sdk}}"
+if [ -z "${BUILD_TOOLS:-}" ]; then
+    BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/*/ 2>/dev/null | sort -V | tail -1)"
+    BUILD_TOOLS="${BUILD_TOOLS%/}"
+fi
+if [ -z "${ANDROID_JAR:-}" ]; then
+    ANDROID_JAR="$(ls "$ANDROID_HOME"/platforms/android-*/android.jar 2>/dev/null | sort -V | tail -1)"
+fi
+if [ ! -x "${BUILD_TOOLS:-/nonexistent}/aapt2" ] || [ ! -f "${ANDROID_JAR:-/nonexistent}" ]; then
+    echo "Android SDK not found: set ANDROID_HOME, or BUILD_TOOLS and ANDROID_JAR" >&2
+    exit 1
+fi
 : "${VERSION_CODE:=1}"
 : "${VERSION_NAME:=1.0}"
 
